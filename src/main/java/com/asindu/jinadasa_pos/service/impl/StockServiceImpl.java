@@ -5,6 +5,7 @@ import com.asindu.jinadasa_pos.dto.request.StockAdjustmentRequest;
 import com.asindu.jinadasa_pos.dto.response.IngredientResponse;
 import com.asindu.jinadasa_pos.entity.CostCorrection;
 import com.asindu.jinadasa_pos.entity.Ingredient;
+import com.asindu.jinadasa_pos.entity.Order;
 import com.asindu.jinadasa_pos.entity.Purchase;
 import com.asindu.jinadasa_pos.entity.StockMovement;
 import com.asindu.jinadasa_pos.entity.User;
@@ -29,6 +30,12 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -80,6 +87,43 @@ public class StockServiceImpl implements StockService {
         StockMovement movement = move(ingredient, purchase.getQuantity(), unitCost, MovementType.PURCHASE, purchase.getUser());
         movement.setPurchaseId(purchase.getId());
         movement.setReason(purchase.getNote());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<Long, Ingredient> lock(Collection<Long> ingredientIds) {
+        if (ingredientIds.isEmpty()) {
+            return Map.of();
+        }
+        return ingredients.findAllForUpdate(ingredientIds).stream()
+                .collect(Collectors.toMap(Ingredient::getId, Function.identity()));
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void sell(Order order, Map<Long, BigDecimal> needs, Map<Long, Ingredient> locked) {
+        needs.forEach((id, quantity) -> {
+            Ingredient ingredient = locked.get(id);
+            move(ingredient, quantity.negate(), ingredient.getAverageCost(), MovementType.SALE, order.getUser())
+                    .setOrderId(order.getId());
+        });
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void returnCancelled(Order order, User user) {
+        Map<Long, BigDecimal> quantities = new TreeMap<>();
+        Map<Long, BigDecimal> costs = new HashMap<>();
+        order.getLines().stream().flatMap(l -> l.getIngredients().stream()).forEach(used -> {
+            quantities.merge(used.getIngredient().getId(), used.getQuantity(), BigDecimal::add);
+            costs.put(used.getIngredient().getId(), used.getUnitCost());
+        });
+        Map<Long, Ingredient> locked = lock(quantities.keySet());
+        quantities.forEach((id, quantity) -> {
+            StockMovement movement = move(locked.get(id), quantity, costs.get(id), MovementType.CANCEL, user);
+            movement.setOrderId(order.getId());
+            movement.setReason(order.getCancelReason());
+        });
     }
 
     private StockMovement move(Ingredient ingredient, BigDecimal change, BigDecimal unitCost, MovementType type, User user) {
