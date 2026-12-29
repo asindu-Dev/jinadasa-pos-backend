@@ -93,6 +93,7 @@
 	</dependencies>
 
 	<build>
+		<finalName>jinadasa-pos</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -100,5 +101,54 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Packs the built React app into the WAR. Used by scripts/build-production.ps1. -->
+		<profile>
+			<id>production</id>
+			<properties>
+				<frontend.dist>${project.basedir}/../Jinadasa-pos/dist</frontend.dist>
+			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-enforcer-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>frontend-is-built</id>
+								<goals><goal>enforce</goal></goals>
+								<configuration>
+									<rules>
+										<requireFilesExist>
+											<files><file>${frontend.dist}/index.html</file></files>
+											<message>Build the frontend first with: npm run build</message>
+										</requireFilesExist>
+									</rules>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-resources-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>copy-frontend</id>
+								<phase>prepare-package</phase>
+								<goals><goal>copy-resources</goal></goals>
+								<configuration>
+									<outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+									<resources>
+										<resource><directory>${frontend.dist}</directory></resource>
+									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>
