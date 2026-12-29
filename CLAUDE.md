@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Spring Boot REST API for the Jinadasa Hotel point-of-sale system. It runs with MySQL on one counter computer without internet. The React frontend is a separate Git repository in `../Jinadasa-pos/`. The nested `jinadasa_pos/` folder contains only `HELP.md`; the source is in `src/`.
 
-Before implementing a feature, read `../docs/spec.md` for behaviour (requirement codes such as ORD-7) and `../docs/architecture.md` for structure, API permissions and database rules. Where they differ, `architecture.md` takes priority. The docs are outside this repository, so they are missing if only this project was cloned.
+Before implementing a feature, read `docs/spec.md` for behaviour (requirement codes such as ORD-7) and `docs/architecture.md` for structure, API permissions and database rules. Where they differ, `architecture.md` takes priority. They cover both projects, so update them here when the frontend changes too.
 
 **Current state (2026-12-29):** all features in the spec are implemented. `README.md` covers setup, installation and backups.
 
