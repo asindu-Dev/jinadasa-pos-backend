@@ -2,6 +2,7 @@ package com.asindu.jinadasa_pos.util;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Locale;
 
 /** Rounding rules from spec section 5. */
 public final class MoneyUtil {
@@ -12,6 +13,17 @@ public final class MoneyUtil {
 
     public static BigDecimal money(BigDecimal value) {
         return value.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /** For messages shown to users: 1620 becomes "Rs. 1,620.00". */
+    public static String format(BigDecimal value) {
+        return "Rs. " + String.format(Locale.US, "%,.2f", value);
+    }
+
+    /** Null when there is no revenue. */
+    public static BigDecimal marginPercent(BigDecimal profit, BigDecimal revenue) {
+        return revenue.signum() == 0 ? null
+                : profit.multiply(BigDecimal.valueOf(100)).divide(revenue, 1, RoundingMode.HALF_UP);
     }
 
     /** Average cost after a purchase. Without current stock, only the new price counts. */
