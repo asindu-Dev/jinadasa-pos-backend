@@ -8,7 +8,7 @@ Spring Boot REST API for the Jinadasa Hotel point-of-sale system. It runs with M
 
 Before implementing a feature, read `../docs/spec.md` for behaviour (requirement codes such as ORD-7) and `../docs/architecture.md` for structure, API permissions and database rules. Where they differ, `architecture.md` takes priority. The docs are outside this repository, so they are missing if only this project was cloned.
 
-**Current state (2026-12-29):** still the Spring Boot starter template. The structure below is the agreed design, not existing code.
+**Current state (2026-12-29):** all features in the spec are implemented. `README.md` covers setup, installation and backups.
 
 ## Commands
 
@@ -18,10 +18,11 @@ Java 17. Use `mvnw.cmd` in PowerShell.
 ./mvnw spring-boot:run
 ./mvnw test
 ./mvnw test -Dtest=ClassName#methodName   # single test
-./mvnw package                            # builds a WAR
 ```
 
-The application does not start yet, and its only test (`contextLoads`) fails, because `application.properties` has no MySQL datasource.
+- The application reads `local.properties` (see `local.properties.example`), which is never committed.
+- Tests need MySQL and empty the database in `TEST_DB_URL`, whose name must end in `_test`. Set `TEST_DB_PASSWORD`. Extend `IntegrationTest`, or `MenuFixture` for tests that need dishes with recipes.
+- `scripts/build-production.ps1` builds the frontend and packs both into `target/jinadasa-pos.war`. Plain `mvnw package` leaves the frontend out.
 
 ## Git workflow
 
