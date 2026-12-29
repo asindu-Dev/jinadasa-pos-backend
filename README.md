@@ -26,6 +26,16 @@ You need Java 17 or later, MySQL 8 and, for building the frontend, Node.js 22 or
 4. Start the frontend as described in its own README, open http://localhost:5173 and sign in as the owner.
 5. Remove `OWNER_PASSWORD` from `local.properties`. It is only used when there are no users.
 
+### Sample menu
+
+To try the app with made-up dishes, prices and recipes, use a separate database:
+
+1. Create it as in step 1, with the name `jinadasa_pos_demo`, and give the `pos` user access to it.
+2. Use that name in `DB_URL`, set `OWNER_PASSWORD` and start the backend.
+3. Run `node scripts/load-sample-menu.mjs`. It also creates a cashier and shows the password.
+
+The script only works when the database name ends in `_demo` and there is no menu yet. To go back to the real data, change `DB_URL` and restart the backend.
+
 ### Tests
 
 The tests use MySQL and **delete everything** in the test database, whose name must end in `_test`:
