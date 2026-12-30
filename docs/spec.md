@@ -65,7 +65,8 @@ The server must enforce these permissions. Hiding a button is not enough. Cost a
 - **ITEM-1** An item has a name, a category (e.g. Rice, Kottu, Noodles, Rice & Curry, Drinks) and an active flag.
 - **ITEM-2** An item has one or more variants. Each variant has its own name, selling price, recipe and active flag. Example: Kottu has Chicken, Egg and Veg.
 - **ITEM-3** Variant names are free text, so others such as "Mixed" can be added. An item without choices has a single variant named "Regular".
-- **ITEM-7** Dishes sold in more than one size use one variant for each type and size, such as "Chicken - Normal" and "Chicken - Full", each with its own price and recipe.
+- **ITEM-7** Menu prices and recipes are for a normal portion. The owner chooses which items can also be ordered as a full portion. The menu does not list full portions separately.
+- **ITEM-8** A full portion adds a fixed amount to the price, starting at Rs. 200, and uses a percentage of the normal recipe, starting at 150%. Both are the same for all dishes, and the owner can change them in the settings.
 - **ITEM-4** Selling prices must be greater than zero.
 - **ITEM-5** Items and variants are deactivated, not deleted. Inactive ones do not appear on the order screen but remain in old orders and reports.
 - **ITEM-6** Items can be searched by name and filtered by category.
@@ -111,6 +112,7 @@ The server must enforce these permissions. Hiding a button is not enough. Cost a
 
 - **ORD-1** The order screen shows active items by category. Tapping an item shows its variants and prices, and tapping a variant adds it to the order.
 - **ORD-2** The user can change quantities and remove lines. Quantities are whole numbers of 1 or more.
+- **ORD-16** The cashier chooses a full portion on the order line, below the extras. It applies to every portion on that line. The bill shows "(Full)" after the dish name. The amount and recipe of extras do not change.
 - **ORD-13** Extras can be added to an order line. The quantity of an extra is per portion: 2 kottu with 1 extra egg each uses 2 extra eggs. The same dish with different extras is entered as separate lines.
 - **ORD-3** An order is either dine-in or takeaway.
 - **ORD-4** A customer is optional. A customer can be found by phone or name, or added without leaving the order.
@@ -209,6 +211,7 @@ Example: 5,000 g of chicken at Rs. 1.10/g, plus a purchase of 10,000 g for Rs. 1
 ### 5.3 Orders and profit
 
 ```text
+unit price    = variant price, plus the full portion price for a full portion
 line amount   = quantity x (unit price + sum of (extra price x extras per portion))
 subtotal      = sum of line amounts
 discount      = Rs. amount, or subtotal x percentage
@@ -292,9 +295,9 @@ Still to be added: login security, input validation and database migrations in t
 | Table | Main fields |
 |---|---|
 | `users` | username, password hash, role, active |
-| `settings` | hotel name, address, phone, footer, cashier discount limit |
+| `settings` | hotel name, address, phone, footer, cashier discount limit, full portion price, full portion recipe % |
 | `categories` | name, active |
-| `items` | category, name, active |
+| `items` | category, name, active, full portion allowed |
 | `item_variants` | item, name, price, active |
 | `item_images` | item, photo type, photo. Optional, one for each item, at most 1 MB |
 | `extras` | name, price, active |
@@ -306,7 +309,7 @@ Still to be added: login security, input validation and database migrations in t
 | `cost_corrections` | ingredient, old cost, new cost, reason, user, time |
 | `customers` | name, phone, note, active |
 | `orders` | bill number, request key, type, status, customer, subtotal, discount type, discount value, discount amount, discount approved by, total, cost, payment method, cash received, change, user, completed time, cancel details |
-| `order_lines` | order, variant, copied names, unit price, quantity, line amount, line cost, had-recipe flag |
+| `order_lines` | order, variant, copied names, full portion flag, unit price, quantity, line amount, line cost, had-recipe flag |
 | `order_line_extras` | order line, extra, copied name, unit price, quantity per portion, had-recipe flag |
 | `order_line_ingredients` | order line, ingredient, quantity used, unit cost |
 

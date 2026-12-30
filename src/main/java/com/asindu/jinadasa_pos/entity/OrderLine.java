@@ -23,7 +23,9 @@ public class OrderLine {
     private ItemVariant variant;
     private String itemName;
     private String variantName;
+    /** Includes the full portion price. */
     private BigDecimal unitPrice;
+    private boolean fullPortion;
     private int quantity;
     /** Dish and extras, before discount. */
     private BigDecimal lineAmount;

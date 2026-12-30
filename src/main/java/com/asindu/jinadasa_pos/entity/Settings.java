@@ -23,4 +23,8 @@ public class Settings {
     private String footerMessage;
     /** Largest cashier discount, as a percentage of the subtotal. */
     private BigDecimal cashierDiscountLimit;
+    /** Added to the dish price for a full portion. */
+    private BigDecimal fullPortionPrice;
+    /** How much of the normal recipe a full portion uses. */
+    private BigDecimal fullPortionRecipePercent;
 }

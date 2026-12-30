@@ -60,7 +60,8 @@ public abstract class IntegrationTest {
             return null;
         });
         jdbc.update("update bill_counter set last_number = 0");
-        jdbc.update("update settings set hotel_name = 'Jinadasa Hotel', cashier_discount_limit = 10");
+        jdbc.update("update settings set hotel_name = 'Jinadasa Hotel', cashier_discount_limit = 10,"
+                + " full_portion_price = 200, full_portion_recipe_percent = 150");
         attempts.clear();
         owner = addUser("owner", Role.OWNER);
         cashier = addUser("cashier", Role.CASHIER);

@@ -6,11 +6,13 @@ import com.asindu.jinadasa_pos.exception.BusinessRuleException;
 import com.asindu.jinadasa_pos.repository.ExtraRepository;
 import com.asindu.jinadasa_pos.repository.ItemVariantRepository;
 import com.asindu.jinadasa_pos.repository.RecipeLineRepository;
+import com.asindu.jinadasa_pos.repository.SettingsRepository;
 import com.asindu.jinadasa_pos.service.PricingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,6 +28,7 @@ class OrderBuilder {
     private final ItemVariantRepository variants;
     private final ExtraRepository extras;
     private final RecipeLineRepository recipes;
+    private final SettingsRepository settings;
     private final PricingService pricing;
 
     List<Draft> build(List<OrderLineRequest> requests) {
@@ -41,22 +44,31 @@ class OrderBuilder {
         Map<Long, List<RecipeLine>> extraRecipes = recipes.findByExtraIdIn(extraIds).stream()
                 .collect(Collectors.groupingBy(RecipeLine::getExtraId));
 
+        Settings prices = settings.findById(Settings.ONLY_ID).orElseThrow();
+        BigDecimal fullShare = prices.getFullPortionRecipePercent().movePointLeft(2);
+
         List<Draft> drafts = new ArrayList<>();
         for (OrderLineRequest r : requests) {
             ItemVariant variant = variantsById.get(r.variantId());
             requireForSale(variant);
             Item item = variant.getItem();
+            boolean full = r.fullPortion();
+            if (full && !item.isFullPortion()) {
+                throw unavailable("A full portion of " + item.getName());
+            }
             List<RecipeLine> recipe = variantRecipes.getOrDefault(variant.getId(), List.of());
             OrderLine line = new OrderLine();
             line.setVariant(variant);
             line.setItemName(item.getName());
             line.setVariantName(variant.getName());
-            line.setUnitPrice(variant.getPrice());
+            line.setFullPortion(full);
+            line.setUnitPrice(full ? variant.getPrice().add(prices.getFullPortionPrice()) : variant.getPrice());
             line.setQuantity(r.quantity());
             line.setHadRecipe(!recipe.isEmpty());
 
             Map<Long, BigDecimal> needs = new TreeMap<>();
-            addNeeds(needs, recipe, r.quantity());
+            BigDecimal portions = BigDecimal.valueOf(r.quantity());
+            addNeeds(needs, recipe, full ? portions.multiply(fullShare) : portions);
             Set<Long> used = new HashSet<>();
             for (OrderLineRequest.ExtraRequestLine e : r.extras()) {
                 Extra extra = extrasById.get(e.extraId());
@@ -75,7 +87,7 @@ class OrderBuilder {
                 lineExtra.setQuantityPerPortion(e.quantityPerPortion());
                 lineExtra.setHadRecipe(!extraRecipe.isEmpty());
                 line.getExtras().add(lineExtra);
-                addNeeds(needs, extraRecipe, r.quantity() * e.quantityPerPortion());
+                addNeeds(needs, extraRecipe, BigDecimal.valueOf(r.quantity() * e.quantityPerPortion()));
             }
             line.setLineAmount(pricing.lineAmount(line.getUnitPrice(), line.getExtras().stream()
                     .map(e -> new PricingService.ExtraPrice(e.getUnitPrice(), e.getQuantityPerPortion())).toList(), r.quantity()));
@@ -90,10 +102,10 @@ class OrderBuilder {
         return total;
     }
 
-    private void addNeeds(Map<Long, BigDecimal> needs, List<RecipeLine> recipe, int portions) {
+    private void addNeeds(Map<Long, BigDecimal> needs, List<RecipeLine> recipe, BigDecimal portions) {
         // getId() on an unloaded ingredient does not read it. It is read later, with a lock.
         recipe.forEach(l -> needs.merge(l.getIngredient().getId(),
-                l.getQuantity().multiply(BigDecimal.valueOf(portions)), BigDecimal::add));
+                l.getQuantity().multiply(portions).setScale(3, RoundingMode.HALF_UP), BigDecimal::add));
     }
 
     private void requireForSale(ItemVariant v) {

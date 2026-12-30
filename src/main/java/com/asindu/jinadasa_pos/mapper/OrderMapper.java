@@ -41,7 +41,8 @@ public class OrderMapper {
     }
 
     private OrderResponse.Line toLine(OrderLine l) {
-        return new OrderResponse.Line(l.getId(), l.getItemName(), l.getVariantName(), l.getUnitPrice(), l.getQuantity(),
+        return new OrderResponse.Line(l.getId(), l.getItemName(), l.getVariantName(), l.isFullPortion(), l.getUnitPrice(),
+                l.getQuantity(),
                 l.getUnitPrice().multiply(BigDecimal.valueOf(l.getQuantity())),
                 l.getExtras().stream().map(e -> toExtra(e, l.getQuantity())).toList());
     }

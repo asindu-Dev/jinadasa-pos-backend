@@ -27,7 +27,7 @@ public abstract class MenuFixture extends IntegrationTest {
         put("/api/extras/" + extraEgg + "/recipe", ownerToken, "{\"lines\":[{\"ingredientId\":%d,\"quantity\":1}]}".formatted(egg));
         long category = createId("/api/categories", ownerToken, "{\"name\":\"Kottu\",\"active\":true}");
         kottu = createId("/api/items", ownerToken, """
-                {"name":"Kottu","categoryId":%d,"active":true,"extraIds":[%d],"variants":[
+                {"name":"Kottu","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[%d],"variants":[
                 {"name":"Chicken","price":900,"active":true},{"name":"Plain","price":500,"active":true}]}""".formatted(category, extraEgg));
         chickenKottu = jdbc.queryForObject("select id from item_variants where name = 'Chicken'", Integer.class);
         plainKottu = jdbc.queryForObject("select id from item_variants where name = 'Plain'", Integer.class);
@@ -48,7 +48,11 @@ public abstract class MenuFixture extends IntegrationTest {
     }
 
     protected String line(long variant, int quantity, String extras) {
-        return "{\"variantId\":%d,\"quantity\":%d,\"extras\":[%s]}".formatted(variant, quantity, extras);
+        return "{\"variantId\":%d,\"quantity\":%d,\"fullPortion\":false,\"extras\":[%s]}".formatted(variant, quantity, extras);
+    }
+
+    protected String fullLine(long variant, int quantity, String extras) {
+        return line(variant, quantity, extras).replace("\"fullPortion\":false", "\"fullPortion\":true");
     }
 
     /** more: other JSON fields, starting with a comma, such as a discount. */

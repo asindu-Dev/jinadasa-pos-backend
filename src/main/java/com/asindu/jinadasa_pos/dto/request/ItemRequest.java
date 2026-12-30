@@ -11,6 +11,7 @@ public record ItemRequest(
         @NotBlank(message = "Enter a name") @Size(max = 100, message = "Use 100 characters or fewer") String name,
         @NotNull(message = "Choose a category") Long categoryId,
         @NotNull(message = "Choose a status") Boolean active,
+        @NotNull(message = "Choose if a full portion can be ordered") Boolean fullPortion,
         @NotEmpty(message = "Add at least one variant") List<@Valid @NotNull VariantRequest> variants,
         @NotNull(message = "Choose the extras") Set<@NotNull Long> extraIds) {
 

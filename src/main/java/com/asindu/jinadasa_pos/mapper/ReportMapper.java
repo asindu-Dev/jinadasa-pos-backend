@@ -23,7 +23,7 @@ public class ReportMapper {
 
     public DishReportResponse.Dish toDish(ReportRepository.DishTotals d) {
         BigDecimal profit = d.netRevenue().subtract(d.cost());
-        return new DishReportResponse.Dish(d.variantId(), d.itemName(), d.variantName(), d.quantity(), d.netRevenue(),
+        return new DishReportResponse.Dish(d.variantId(), d.itemName(), d.variantName(), d.fullPortion(), d.quantity(), d.netRevenue(),
                 d.cost(), profit, MoneyUtil.marginPercent(profit, d.netRevenue()), d.soldWithoutRecipe());
     }
 

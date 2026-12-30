@@ -8,6 +8,6 @@ import org.springframework.stereotype.Component;
 public class SettingsMapper {
     public SettingsResponse toResponse(Settings s) {
         return new SettingsResponse(s.getHotelName(), s.getAddress(), s.getPhone(), s.getFooterMessage(),
-                s.getCashierDiscountLimit());
+                s.getCashierDiscountLimit(), s.getFullPortionPrice(), s.getFullPortionRecipePercent());
     }
 }
