@@ -12,6 +12,7 @@ public record ItemRequest(
         @NotNull(message = "Choose a category") Long categoryId,
         @NotNull(message = "Choose a status") Boolean active,
         @NotNull(message = "Choose if a full portion can be ordered") Boolean fullPortion,
+        @NotNull(message = "Choose if the variant is chosen in the order") Boolean chooseInOrder,
         @NotEmpty(message = "Add at least one variant") List<@Valid @NotNull VariantRequest> variants,
         @NotNull(message = "Choose the extras") Set<@NotNull Long> extraIds) {
 

@@ -27,7 +27,7 @@ public abstract class MenuFixture extends IntegrationTest {
         put("/api/extras/" + extraEgg + "/recipe", ownerToken, "{\"lines\":[{\"ingredientId\":%d,\"quantity\":1}]}".formatted(egg));
         long category = createId("/api/categories", ownerToken, "{\"name\":\"Kottu\",\"active\":true}");
         kottu = createId("/api/items", ownerToken, """
-                {"name":"Kottu","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[%d],"variants":[
+                {"name":"Kottu","categoryId":%d,"active":true,"fullPortion":true,"chooseInOrder":false,"extraIds":[%d],"variants":[
                 {"name":"Chicken","price":900,"active":true},{"name":"Plain","price":500,"active":true}]}""".formatted(category, extraEgg));
         chickenKottu = jdbc.queryForObject("select id from item_variants where name = 'Chicken'", Integer.class);
         plainKottu = jdbc.queryForObject("select id from item_variants where name = 'Plain'", Integer.class);

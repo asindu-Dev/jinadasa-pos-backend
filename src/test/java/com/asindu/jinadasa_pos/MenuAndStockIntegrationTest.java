@@ -79,7 +79,7 @@ class MenuAndStockIntegrationTest extends IntegrationTest {
         long category = createId("/api/categories", ownerToken, "{\"name\":\"Kottu\",\"active\":true}");
         long extra = createId("/api/extras", ownerToken, "{\"name\":\"Cheese\",\"price\":250,\"active\":true}");
         String item = """
-                {"name":"Kottu","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[%d],"variants":[
+                {"name":"Kottu","categoryId":%d,"active":true,"fullPortion":true,"chooseInOrder":false,"extraIds":[%d],"variants":[
                 {"name":"Chicken","price":900,"active":true},{"name":"Veg","price":600,"active":true}]}""".formatted(category, extra);
         int variant = created("/api/items", ownerToken, item, "$.variants[0].id");
 
@@ -102,13 +102,25 @@ class MenuAndStockIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void ownerLetsTheCashierChooseTheVariantInTheOrder() throws Exception {
+        long category = createId("/api/categories", ownerToken, "{\"name\":\"Drinks\",\"active\":true}");
+        String drinks = """
+                {"name":"Drinks","categoryId":%d,"active":true,"fullPortion":false,"chooseInOrder":true,"extraIds":[],"variants":[
+                {"name":"Cola","price":160,"active":true},{"name":"Pepsi","price":160,"active":true}]}""".formatted(category);
+        createId("/api/items", ownerToken, drinks);
+        get("/api/items", cashierToken).andExpect(jsonPath("$[0].chooseInOrder").value(true));
+        post("/api/items", ownerToken, drinks.replace("\"chooseInOrder\":true,", "")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.chooseInOrder").exists());
+    }
+
+    @Test
     void variantsCannotBeDeleted() throws Exception {
         long category = createId("/api/categories", ownerToken, "{\"name\":\"Rice\",\"active\":true}");
         long item = createId("/api/items", ownerToken, """
-                {"name":"Fried rice","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[],
+                {"name":"Fried rice","categoryId":%d,"active":true,"fullPortion":true,"chooseInOrder":false,"extraIds":[],
                 "variants":[{"name":"Egg","price":700,"active":true}]}""".formatted(category));
         put("/api/items/" + item, ownerToken, """
-                {"name":"Fried rice","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[],
+                {"name":"Fried rice","categoryId":%d,"active":true,"fullPortion":true,"chooseInOrder":false,"extraIds":[],
                 "variants":[{"name":"Veg","price":500,"active":true}]}""".formatted(category))
                 .andExpect(status().isUnprocessableContent());
     }
