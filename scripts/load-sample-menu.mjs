@@ -1,4 +1,5 @@
-// Fills an empty demo database with a made-up menu, ingredients, recipes and a cashier.
+// Fills an empty demo database with a made-up menu, photos, ingredients, recipes and a cashier.
+// If there is a menu already, it only adds photos to sample dishes that have none.
 // Start the backend first, then run: node scripts/load-sample-menu.mjs
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -20,8 +21,11 @@ let token
 async function call(method, path, body) {
   const response = await fetch(API + path, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-    body: body && JSON.stringify(body),
+    headers: {
+      'Content-Type': Buffer.isBuffer(body) ? 'application/octet-stream' : 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: Buffer.isBuffer(body) ? body : body && JSON.stringify(body),
   }).catch(() => stop(`The backend does not answer at ${API}. Start it first.`))
   const text = await response.text()
   if (!response.ok) stop(`${method} ${path} failed (${response.status}): ${text}`)
@@ -29,6 +33,22 @@ async function call(method, path, body) {
 }
 const post = (path, body) => call('POST', path, body)
 const put = (path, body) => call('PUT', path, body)
+
+const photos = {
+  Kottu: 'kottu',
+  'Cheese Kottu': 'cheese-kottu',
+  'Fried Rice': 'fried-rice',
+  'Rice & Curry': 'rice-and-curry',
+  Noodles: 'noodles',
+  'Cola 400ml': 'cola',
+}
+async function addPhotos() {
+  const items = (await call('GET', '/items')).filter((i) => photos[i.name] && !i.imageVersion)
+  for (const item of items) {
+    await put(`/items/${item.id}/image`, readFileSync(new URL(`sample-photos/${photos[item.name]}.jpg`, import.meta.url)))
+  }
+  return items.length
+}
 
 async function main() {
   // Protects the hotel's real data.
@@ -38,7 +58,8 @@ async function main() {
 
   token = (await post('/auth/login', { username: settings.OWNER_USERNAME, password: settings.OWNER_PASSWORD })).token
   if ((await call('GET', '/ingredients')).length || (await call('GET', '/categories')).length) {
-    stop('This database already has a menu, so nothing was changed.')
+    console.log(`This database already has a menu. Photos added: ${await addPhotos()}.`)
+    return
   }
 
   const cashierPassword = `cashier-${randomBytes(4).toString('hex')}`
@@ -137,6 +158,7 @@ async function main() {
       for (const variant of item.variants) await put(`/variants/${variant.id}/recipe`, recipe(variants[variant.name][1]))
     }
   }
+  await addPhotos()
   console.log(`The sample menu is ready.\nCashier login: cashier / ${cashierPassword}`)
 }
 
