@@ -70,6 +70,8 @@ async function main() {
     phone: '(sample phone)',
     footerMessage: 'Thank you, come again!',
     cashierDiscountLimit: 10,
+    fullPortionPrice: 200,
+    fullPortionRecipePercent: 150,
   })
 
   // name, unit, warning level, opening quantity and total price, in g or pieces
@@ -123,8 +125,7 @@ async function main() {
     },
     Rice: {
       'Fried Rice': {
-        'Chicken - Normal': [850, { ...rice, Chicken: 120 }],
-        'Chicken - Full': [1400, { Rice: 380, Vegetables: 80, Chicken: 220 }],
+        Chicken: [850, { ...rice, Chicken: 120 }],
         Egg: [700, { ...rice, Egg: 2 }],
         Veg: [600, { ...rice, Vegetables: 100 }],
       },
@@ -152,6 +153,7 @@ async function main() {
         name,
         categoryId,
         active: true,
+        fullPortion: category !== 'Drinks',
         extraIds: category === 'Drinks' ? [] : extraIds,
         variants: Object.entries(variants).map(([variant, [price]]) => ({ name: variant, price, active: true })),
       })
