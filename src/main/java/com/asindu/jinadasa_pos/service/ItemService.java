@@ -1,6 +1,7 @@
 package com.asindu.jinadasa_pos.service;
 
 import com.asindu.jinadasa_pos.dto.request.ItemRequest;
+import com.asindu.jinadasa_pos.dto.response.ImageFile;
 import com.asindu.jinadasa_pos.dto.response.ItemResponse;
 
 import java.util.List;
@@ -13,4 +14,10 @@ public interface ItemService {
     ItemResponse create(ItemRequest request);
 
     ItemResponse update(Long id, ItemRequest request);
+
+    ImageFile getImage(Long id);
+
+    ItemResponse saveImage(Long id, byte[] data);
+
+    ItemResponse deleteImage(Long id);
 }
