@@ -41,6 +41,10 @@ const photos = {
   'Rice & Curry': 'rice-and-curry',
   Noodles: 'noodles',
   'Cola 400ml': 'cola',
+  Pasta: 'pasta',
+  'Nasi Goreng': 'nasi-goreng',
+  'Chinese Set Menu': 'chinese-set-menu',
+  'String Hopper Kottu': 'string-hopper-kottu',
 }
 async function addPhotos() {
   const items = (await call('GET', '/items')).filter((i) => photos[i.name] && !i.imageVersion)
@@ -86,6 +90,8 @@ async function main() {
     ['Noodles', 'WEIGHT', 2000, 8000, 4800],
     ['Cheese', 'WEIGHT', 500, 400, 1280], // starts low, to show the warning
     ['Cola 400ml', 'PIECE', 12, 48, 4800],
+  ['Pasta', 'WEIGHT', 1500, 6000, 4800],
+  ['String hoppers', 'PIECE', 40, 200, 2400],
   ]) {
     const { id } = await post('/ingredients', { name, unitType, warningLevel, active: true })
     ingredients[name] = id
@@ -110,6 +116,8 @@ async function main() {
   const rice = { Rice: 200, Vegetables: 40 }
   const curry = { Rice: 220, Vegetables: 150 }
   const noodles = { Noodles: 180, Vegetables: 50 }
+  const pasta = { Pasta: 150, Vegetables: 40 }
+  const hoppers = { 'String hoppers': 10, Vegetables: 60 }
   // category -> dish -> variant: [price, recipe]
   const menu = {
     Kottu: {
@@ -122,6 +130,11 @@ async function main() {
         Chicken: [1300, { ...kottu, Chicken: 150, Cheese: 60 }],
         Egg: [1100, { ...kottu, Egg: 2, Cheese: 60 }],
       },
+      'String Hopper Kottu': {
+        Chicken: [850, { ...hoppers, Chicken: 150 }],
+        Egg: [700, { ...hoppers, Egg: 2 }],
+        Veg: [600, { ...hoppers, Vegetables: 120 }],
+      },
     },
     Rice: {
       'Fried Rice': {
@@ -129,6 +142,7 @@ async function main() {
         Egg: [700, { ...rice, Egg: 2 }],
         Veg: [600, { ...rice, Vegetables: 100 }],
       },
+      'Nasi Goreng': { Chicken: [1100, { ...rice, Chicken: 150, Egg: 1 }] },
     },
     'Rice & Curry': {
       'Rice & Curry': {
@@ -144,6 +158,16 @@ async function main() {
         Veg: [580, { ...noodles, Vegetables: 110 }],
       },
     },
+    Pasta: {
+      Pasta: {
+        Chicken: [950, { ...pasta, Chicken: 120 }],
+        Egg: [800, { ...pasta, Egg: 2 }],
+        Veg: [700, { ...pasta, Vegetables: 100 }],
+      },
+    },
+    'Set Menus': {
+      'Chinese Set Menu': { Regular: [1500, { Rice: 150, Noodles: 100, Chicken: 200, Vegetables: 100 }] },
+    },
     Drinks: { 'Cola 400ml': { Regular: [160, { 'Cola 400ml': 1 }] } },
   }
   for (const [category, dishes] of Object.entries(menu)) {
@@ -153,7 +177,7 @@ async function main() {
         name,
         categoryId,
         active: true,
-        fullPortion: category !== 'Drinks',
+        fullPortion: !['Drinks', 'Set Menus'].includes(category),
         extraIds: category === 'Drinks' ? [] : extraIds,
         variants: Object.entries(variants).map(([variant, [price]]) => ({ name: variant, price, active: true })),
       })
