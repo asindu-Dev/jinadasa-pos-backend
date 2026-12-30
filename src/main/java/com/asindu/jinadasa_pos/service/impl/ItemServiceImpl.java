@@ -110,6 +110,7 @@ public class ItemServiceImpl implements ItemService {
         item.setName(name);
         item.setActive(request.active());
         item.setFullPortion(request.fullPortion());
+        item.setChooseInOrder(request.chooseInOrder());
         item.getExtras().retainAll(chosen);
         item.getExtras().addAll(chosen);
         saveVariants(item, request.variants());

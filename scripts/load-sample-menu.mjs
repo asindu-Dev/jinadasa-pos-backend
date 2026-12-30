@@ -40,7 +40,7 @@ const photos = {
   'Fried Rice': 'fried-rice',
   'Rice & Curry': 'rice-and-curry',
   Noodles: 'noodles',
-  'Cola 400ml': 'cola',
+  Drinks: 'cola',
   Pasta: 'pasta',
   'Nasi Goreng': 'nasi-goreng',
   'Chinese Set Menu': 'chinese-set-menu',
@@ -90,6 +90,8 @@ async function main() {
     ['Noodles', 'WEIGHT', 2000, 8000, 4800],
     ['Cheese', 'WEIGHT', 500, 400, 1280], // starts low, to show the warning
     ['Cola 400ml', 'PIECE', 12, 48, 4800],
+    ['Pepsi 400ml', 'PIECE', 12, 48, 4800],
+    ['Sprite 400ml', 'PIECE', 12, 48, 4800],
   ['Pasta', 'WEIGHT', 1500, 6000, 4800],
   ['String hoppers', 'PIECE', 40, 200, 2400],
   ]) {
@@ -168,7 +170,13 @@ async function main() {
     'Set Menus': {
       'Chinese Set Menu': { Regular: [1500, { Rice: 150, Noodles: 100, Chicken: 200, Vegetables: 100 }] },
     },
-    Drinks: { 'Cola 400ml': { Regular: [160, { 'Cola 400ml': 1 }] } },
+    Drinks: {
+      Drinks: {
+        Cola: [160, { 'Cola 400ml': 1 }],
+        Pepsi: [160, { 'Pepsi 400ml': 1 }],
+        Sprite: [160, { 'Sprite 400ml': 1 }],
+      },
+    },
   }
   for (const [category, dishes] of Object.entries(menu)) {
     const { id: categoryId } = await post('/categories', { name: category, active: true })
@@ -178,6 +186,7 @@ async function main() {
         categoryId,
         active: true,
         fullPortion: !['Drinks', 'Set Menus'].includes(category),
+        chooseInOrder: category === 'Drinks',
         extraIds: category === 'Drinks' ? [] : extraIds,
         variants: Object.entries(variants).map(([variant, [price]]) => ({ name: variant, price, active: true })),
       })

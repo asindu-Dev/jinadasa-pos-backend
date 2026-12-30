@@ -23,6 +23,8 @@ public class Item {
     private boolean active = true;
     /** Whether customers can order a full portion. */
     private boolean fullPortion;
+    /** Whether the menu shows the item once and the cashier chooses the variant on the order line. */
+    private boolean chooseInOrder;
     /** Changes with every new photo. Empty when there is none. */
     private String imageVersion;
     @OneToMany(mappedBy = "item", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
