@@ -81,6 +81,8 @@ async function main() {
     address: '(sample address)',
     phone: '(sample phone)',
     footerMessage: 'Thank you, come again!',
+    openingHours: '',
+    foundedYear: null,
     cashierDiscountLimit: 10,
     fullPortionPrice: 200,
     fullPortionRecipePercent: 150,

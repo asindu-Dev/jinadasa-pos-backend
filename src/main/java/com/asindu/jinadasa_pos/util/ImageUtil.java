@@ -1,10 +1,22 @@
 package com.asindu.jinadasa_pos.util;
 
+import com.asindu.jinadasa_pos.exception.BusinessRuleException;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 public final class ImageUtil {
+    private static final int MAX_BYTES = 1024 * 1024;
+
     private ImageUtil() {
+    }
+
+    /** Returns the content type of a photo that may be saved. */
+    public static String check(byte[] data) {
+        if (data.length > MAX_BYTES) {
+            throw new BusinessRuleException("The photo must be smaller than 1 MB.");
+        }
+        return contentType(data).orElseThrow(() -> new BusinessRuleException("Choose a JPEG, PNG or WebP photo."));
     }
 
     /** Reads the type from the first bytes, because a file name or header can be wrong. SVG can hold scripts, so it is not accepted. */
