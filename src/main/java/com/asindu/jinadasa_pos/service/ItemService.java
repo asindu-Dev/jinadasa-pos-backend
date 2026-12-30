@@ -20,4 +20,10 @@ public interface ItemService {
     ItemResponse saveImage(Long id, byte[] data);
 
     ItemResponse deleteImage(Long id);
+
+    ImageFile getVariantImage(Long id);
+
+    ItemResponse.Variant saveVariantImage(Long id, byte[] data);
+
+    ItemResponse.Variant deleteVariantImage(Long id);
 }
