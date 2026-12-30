@@ -296,6 +296,7 @@ Still to be added: login security, input validation and database migrations in t
 | `categories` | name, active |
 | `items` | category, name, active |
 | `item_variants` | item, name, price, active |
+| `item_images` | item, photo type, photo. Optional, one for each item, at most 1 MB |
 | `extras` | name, price, active |
 | `item_extras` | item, extra |
 | `ingredients` | name, unit type, quantity, average cost, warning level, active |
@@ -322,7 +323,7 @@ Still to be added: login security, input validation and database migrations in t
 | Users | `GET, POST /api/users`, `PUT /api/users/{id}` |
 | Settings | `GET, PUT /api/settings` |
 | Categories | `GET, POST /api/categories`, `PUT /api/categories/{id}` |
-| Items | `GET, POST /api/items`, `GET, PUT /api/items/{id}` |
+| Items | `GET, POST /api/items`, `GET, PUT /api/items/{id}`, `GET, PUT, DELETE /api/items/{id}/image` |
 | Extras | `GET, POST /api/extras`, `PUT /api/extras/{id}` |
 | Recipes | `GET, PUT /api/variants/{id}/recipe`, `GET, PUT /api/extras/{id}/recipe` |
 | Ingredients | `GET, POST /api/ingredients`, `PUT /api/ingredients/{id}`, `GET /api/ingredients/{id}/movements` |
