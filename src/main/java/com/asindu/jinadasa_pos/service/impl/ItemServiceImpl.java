@@ -1,9 +1,11 @@
 package com.asindu.jinadasa_pos.service.impl;
 
 import com.asindu.jinadasa_pos.dto.request.ItemRequest;
+import com.asindu.jinadasa_pos.dto.response.ImageFile;
 import com.asindu.jinadasa_pos.dto.response.ItemResponse;
 import com.asindu.jinadasa_pos.entity.Extra;
 import com.asindu.jinadasa_pos.entity.Item;
+import com.asindu.jinadasa_pos.entity.ItemImage;
 import com.asindu.jinadasa_pos.entity.ItemVariant;
 import com.asindu.jinadasa_pos.exception.BusinessRuleException;
 import com.asindu.jinadasa_pos.exception.DuplicateResourceException;
@@ -11,9 +13,11 @@ import com.asindu.jinadasa_pos.exception.ResourceNotFoundException;
 import com.asindu.jinadasa_pos.mapper.MenuMapper;
 import com.asindu.jinadasa_pos.repository.CategoryRepository;
 import com.asindu.jinadasa_pos.repository.ExtraRepository;
+import com.asindu.jinadasa_pos.repository.ItemImageRepository;
 import com.asindu.jinadasa_pos.repository.ItemRepository;
 import com.asindu.jinadasa_pos.repository.RecipeLineRepository;
 import com.asindu.jinadasa_pos.service.ItemService;
+import com.asindu.jinadasa_pos.util.ImageUtil;
 import com.asindu.jinadasa_pos.util.MoneyUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +30,10 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ItemServiceImpl implements ItemService {
+    private static final int MAX_IMAGE_BYTES = 1024 * 1024;
+
     private final ItemRepository items;
+    private final ItemImageRepository images;
     private final CategoryRepository categories;
     private final ExtraRepository extras;
     private final RecipeLineRepository recipes;
@@ -57,6 +64,36 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public ItemResponse update(Long id, ItemRequest request) {
         return save(find(id), request);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ImageFile getImage(Long id) {
+        return images.findById(id).map(i -> new ImageFile(i.getContentType(), i.getData()))
+                .orElseThrow(() -> new ResourceNotFoundException("Photo"));
+    }
+
+    @Override
+    @Transactional
+    public ItemResponse saveImage(Long id, byte[] data) {
+        Item item = find(id);
+        if (data.length > MAX_IMAGE_BYTES) {
+            throw new BusinessRuleException("The photo must be smaller than 1 MB.");
+        }
+        String type = ImageUtil.contentType(data)
+                .orElseThrow(() -> new BusinessRuleException("Choose a JPEG, PNG or WebP photo."));
+        images.save(new ItemImage(id, type, data));
+        item.setImageVersion(UUID.randomUUID().toString());
+        return respond(item);
+    }
+
+    @Override
+    @Transactional
+    public ItemResponse deleteImage(Long id) {
+        Item item = find(id);
+        images.deleteById(id);
+        item.setImageVersion(null);
+        return respond(item);
     }
 
     private ItemResponse save(Item item, ItemRequest request) {

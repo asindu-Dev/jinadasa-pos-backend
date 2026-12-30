@@ -21,6 +21,8 @@ public class Item {
     private Category category;
     private String name;
     private boolean active = true;
+    /** Changes with every new photo. Empty when there is none. */
+    private String imageVersion;
     @OneToMany(mappedBy = "item", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @OrderBy("id")
     private List<ItemVariant> variants = new ArrayList<>();

@@ -221,8 +221,8 @@ Everything under `/api` requires a JWT, except login. `SecurityConfig` denies by
 |---|---|---|---|
 | `POST /api/auth/login` | Yes | Yes | Yes |
 | `POST /api/auth/logout`, `GET /api/auth/me` | No | Yes | Yes |
-| `GET /api/categories`, `/api/items`, `/api/items/{id}`, `/api/extras` | No | Yes, without costs | Yes |
-| Create or edit categories, items and extras | No | No | Yes |
+| `GET /api/categories`, `/api/items`, `/api/items/{id}`, `/api/items/{id}/image`, `/api/extras` | No | Yes, without costs | Yes |
+| Create or edit categories, items, item photos and extras | No | No | Yes |
 | Variant and extra recipes: view and edit | No | No | Yes |
 | `GET /api/settings` | No | Yes | Yes |
 | `PUT /api/settings` | No | No | Yes |

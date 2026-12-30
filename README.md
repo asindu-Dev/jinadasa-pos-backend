@@ -28,13 +28,13 @@ You need Java 17 or later, MySQL 8 and, for building the frontend, Node.js 22 or
 
 ### Sample menu
 
-To try the app with made-up dishes, prices and recipes, use a separate database:
+To try the app with made-up dishes, prices, recipes and photos, use a separate database:
 
 1. Create it as in step 1, with the name `jinadasa_pos_demo`, and give the `pos` user access to it.
 2. Use that name in `DB_URL`, set `OWNER_PASSWORD` and start the backend.
 3. Run `node scripts/load-sample-menu.mjs`. It also creates a cashier and shows the password.
 
-The script only works when the database name ends in `_demo` and there is no menu yet. To go back to the real data, change `DB_URL` and restart the backend.
+The script only works when the database name ends in `_demo`. If there is a menu already, it only adds missing photos. The photographers are listed in `scripts/sample-photos/CREDITS.md`. To go back to the real data, change `DB_URL` and restart the backend.
 
 ### Tests
 

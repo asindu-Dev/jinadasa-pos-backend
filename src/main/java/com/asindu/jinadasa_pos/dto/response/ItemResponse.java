@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /** Sent to cashiers too, so it must never contain costs. */
-public record ItemResponse(Long id, String name, boolean active, CategoryResponse category,
+public record ItemResponse(Long id, String name, boolean active, String imageVersion, CategoryResponse category,
                            List<Variant> variants, List<ExtraResponse> extras) {
     public record Variant(Long id, String name, BigDecimal price, boolean active, boolean hasRecipe) {
     }
