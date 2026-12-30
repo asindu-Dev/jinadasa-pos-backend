@@ -268,6 +268,7 @@ Jinadasa-pos/src/
 ├── pages/               One folder per page area
 │   ├── auth/            LoginPage
 │   ├── home/            HomePage
+│   ├── welcome/         WelcomePage
 │   ├── orders/          NewOrderPage, OrdersPage, OrderDetailsPage
 │   ├── customers/       CustomersPage, CustomerDetailsPage
 │   ├── items/           ItemsPage, ItemFormPage, ExtrasPage
@@ -313,6 +314,7 @@ Jinadasa-pos/src/
 | `/ingredients`, `/ingredients/:id` | Stock levels, adjustments and history | Owner |
 | `/purchases` | Purchases | Owner |
 | `/reports/low-stock`, `/reports/revenue`, `/reports/by-dish` | Reports | Owner |
+| `/welcome` | Introduction to the hotel, opened from the logo | All |
 | `/settings`, `/settings/users` | Hotel details, discount limit and users | Owner |
 
 `ProtectedRoute` checks that the user is signed in, and `OwnerRoute` checks the role. These only improve navigation. The backend enforces the real permissions.

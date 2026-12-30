@@ -243,6 +243,7 @@ Example: 2 chicken kottu at Rs. 900 with a 10% discount. Each uses 150 g chicken
 | Orders | All | Search, view, reprint; owner can cancel |
 | Customers | All | Manage customers and view history |
 | Home | Owner | Today's figures and low-stock count |
+| Welcome | All | Opens from the logo. Introduces the hotel with its name, address, phone, dishes and menu, from the settings and the menu |
 | Items and recipes | Owner | Manage menu, extras, prices and recipes |
 | Ingredients | Owner | Stock levels, purchases, adjustments and movement history |
 | Reports | Owner | Low stock, revenue and by dish |
