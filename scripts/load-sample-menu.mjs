@@ -46,12 +46,20 @@ const photos = {
   'Chinese Set Menu': 'chinese-set-menu',
   'String Hopper Kottu': 'string-hopper-kottu',
 }
+const variantPhotos = { Drinks: { Cola: 'cola-bottle', Pepsi: 'pepsi', Sprite: 'sprite' } }
+const photo = (name) => readFileSync(new URL(`sample-photos/${name}.jpg`, import.meta.url))
+
 async function addPhotos() {
-  const items = (await call('GET', '/items')).filter((i) => photos[i.name] && !i.imageVersion)
+  const all = await call('GET', '/items')
+  const items = all.filter((i) => photos[i.name] && !i.imageVersion)
   for (const item of items) {
-    await put(`/items/${item.id}/image`, readFileSync(new URL(`sample-photos/${photos[item.name]}.jpg`, import.meta.url)))
+    await put(`/items/${item.id}/image`, photo(photos[item.name]))
   }
-  return items.length
+  const variants = all.flatMap((i) =>
+    i.variants.filter((v) => !v.imageVersion).map((v) => ({ id: v.id, file: variantPhotos[i.name]?.[v.name] })).filter((v) => v.file),
+  )
+  for (const { id, file } of variants) await put(`/variants/${id}/image`, photo(file))
+  return items.length + variants.length
 }
 
 async function main() {
