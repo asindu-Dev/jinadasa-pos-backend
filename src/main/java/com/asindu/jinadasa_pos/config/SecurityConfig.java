@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/variants/*/image").authenticated()
                         .requestMatchers("/api/users/**", "/api/ingredients/**", "/api/purchases/**",
                                 "/api/stock-adjustments/**", "/api/reports/**",
                                 "/api/variants/**", "/api/extras/*/recipe").hasRole("OWNER")

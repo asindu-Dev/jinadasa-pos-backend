@@ -19,4 +19,6 @@ public class ItemVariant {
     private String name;
     private BigDecimal price;
     private boolean active = true;
+    /** Changes with every new photo. Empty when there is none. */
+    private String imageVersion;
 }
