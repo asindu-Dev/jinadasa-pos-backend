@@ -31,6 +31,8 @@ public class SettingsServiceImpl implements SettingsService {
         s.setPhone(request.phone().trim());
         s.setFooterMessage(request.footerMessage().trim());
         s.setCashierDiscountLimit(request.cashierDiscountLimit());
+        s.setFullPortionPrice(request.fullPortionPrice());
+        s.setFullPortionRecipePercent(request.fullPortionRecipePercent());
         return mapper.toResponse(s);
     }
 

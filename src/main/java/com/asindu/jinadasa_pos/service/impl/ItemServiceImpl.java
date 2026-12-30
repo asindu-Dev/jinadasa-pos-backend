@@ -109,6 +109,7 @@ public class ItemServiceImpl implements ItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Category")));
         item.setName(name);
         item.setActive(request.active());
+        item.setFullPortion(request.fullPortion());
         item.getExtras().retainAll(chosen);
         item.getExtras().addAll(chosen);
         saveVariants(item, request.variants());

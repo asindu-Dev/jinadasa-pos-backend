@@ -47,7 +47,7 @@ class AuthIntegrationTest extends IntegrationTest {
         get("/api/users", cashierToken).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
         get("/api/settings", cashierToken).andExpect(status().isOk());
         put("/api/settings", cashierToken, """
-                {"hotelName":"X","address":"","phone":"","footerMessage":"","cashierDiscountLimit":50}""")
+                {"hotelName":"X","address":"","phone":"","footerMessage":"","cashierDiscountLimit":50,"fullPortionPrice":0,"fullPortionRecipePercent":100}""")
                 .andExpect(status().isForbidden());
     }
 

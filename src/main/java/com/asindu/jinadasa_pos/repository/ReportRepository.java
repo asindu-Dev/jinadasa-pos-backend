@@ -17,7 +17,7 @@ public class ReportRepository {
                             BigDecimal netRevenue, BigDecimal cost) {
     }
 
-    public record DishTotals(Long variantId, String itemName, String variantName, long quantity,
+    public record DishTotals(Long variantId, String itemName, String variantName, boolean fullPortion, long quantity,
                              BigDecimal netRevenue, BigDecimal cost, boolean soldWithoutRecipe) {
     }
 
@@ -39,7 +39,7 @@ public class ReportRepository {
 
     public List<DishTotals> dishes(LocalDateTime from, LocalDateTime to) {
         return jdbc.sql("""
-                        select l.variant_id, i.name as item_name, v.name as variant_name, sum(l.quantity) as quantity,
+                        select l.variant_id, i.name as item_name, v.name as variant_name, l.full_portion, sum(l.quantity) as quantity,
                                sum(l.line_net) as net_revenue, sum(l.line_cost) as cost,
                                min(l.had_recipe) = 0 as sold_without_recipe
                         from order_lines l
@@ -47,8 +47,8 @@ public class ReportRepository {
                         join item_variants v on v.id = l.variant_id
                         join items i on i.id = v.item_id
                         where o.completed_at >= ? and o.completed_at < ? and o.status = 'COMPLETED'
-                        group by l.variant_id, i.name, v.name
-                        order by net_revenue desc, i.name, v.name""")
+                        group by l.variant_id, i.name, v.name, l.full_portion
+                        order by net_revenue desc, i.name, v.name, l.full_portion""")
                 .param(from).param(to).query(DishTotals.class).list();
     }
 

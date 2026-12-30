@@ -22,7 +22,7 @@ public class MenuMapper {
     }
 
     public ItemResponse toResponse(Item i, Set<Long> variantsWithRecipe, Set<Long> extrasWithRecipe) {
-        return new ItemResponse(i.getId(), i.getName(), i.isActive(), i.getImageVersion(), toResponse(i.getCategory()),
+        return new ItemResponse(i.getId(), i.getName(), i.isActive(), i.isFullPortion(), i.getImageVersion(), toResponse(i.getCategory()),
                 i.getVariants().stream().map(v -> new ItemResponse.Variant(v.getId(), v.getName(), v.getPrice(),
                         v.isActive(), variantsWithRecipe.contains(v.getId()))).toList(),
                 i.getExtras().stream().sorted(Comparator.comparing(Extra::getName))

@@ -17,8 +17,8 @@ public record OrderResponse(Long id, Long billNumber, LocalDateTime completedAt,
                             BigDecimal cashReceived, BigDecimal change, LocalDateTime cancelledAt, String cancelledBy,
                             String cancelReason) implements OrderDetails {
 
-    /** dishAmount leaves out the extras, which have their own amounts. */
-    public record Line(Long id, String itemName, String variantName, BigDecimal unitPrice, int quantity,
+    /** unitPrice includes the full portion price. dishAmount leaves out the extras, which have their own amounts. */
+    public record Line(Long id, String itemName, String variantName, boolean fullPortion, BigDecimal unitPrice, int quantity,
                        BigDecimal dishAmount, List<LineExtra> extras) {
     }
 

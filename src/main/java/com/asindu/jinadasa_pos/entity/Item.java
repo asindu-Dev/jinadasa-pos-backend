@@ -21,6 +21,8 @@ public class Item {
     private Category category;
     private String name;
     private boolean active = true;
+    /** Whether customers can order a full portion. */
+    private boolean fullPortion;
     /** Changes with every new photo. Empty when there is none. */
     private String imageVersion;
     @OneToMany(mappedBy = "item", cascade = {CascadeType.PERSIST, CascadeType.MERGE})

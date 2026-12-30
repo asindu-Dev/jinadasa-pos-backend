@@ -12,6 +12,7 @@ public record OrderLineRequest(
         @NotNull(message = "Choose a dish") Long variantId,
         @NotNull(message = "Enter a quantity") @Min(value = 1, message = "Use 1 or more")
         @Max(value = 999, message = "Use 999 or fewer") Integer quantity,
+        @NotNull(message = "Choose the portion") Boolean fullPortion,
         @NotNull(message = "Choose the extras") List<@Valid @NotNull ExtraRequestLine> extras) {
 
     public record ExtraRequestLine(

@@ -79,7 +79,7 @@ class MenuAndStockIntegrationTest extends IntegrationTest {
         long category = createId("/api/categories", ownerToken, "{\"name\":\"Kottu\",\"active\":true}");
         long extra = createId("/api/extras", ownerToken, "{\"name\":\"Cheese\",\"price\":250,\"active\":true}");
         String item = """
-                {"name":"Kottu","categoryId":%d,"active":true,"extraIds":[%d],"variants":[
+                {"name":"Kottu","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[%d],"variants":[
                 {"name":"Chicken","price":900,"active":true},{"name":"Veg","price":600,"active":true}]}""".formatted(category, extra);
         int variant = created("/api/items", ownerToken, item, "$.variants[0].id");
 
@@ -105,10 +105,10 @@ class MenuAndStockIntegrationTest extends IntegrationTest {
     void variantsCannotBeDeleted() throws Exception {
         long category = createId("/api/categories", ownerToken, "{\"name\":\"Rice\",\"active\":true}");
         long item = createId("/api/items", ownerToken, """
-                {"name":"Fried rice","categoryId":%d,"active":true,"extraIds":[],
+                {"name":"Fried rice","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[],
                 "variants":[{"name":"Egg","price":700,"active":true}]}""".formatted(category));
         put("/api/items/" + item, ownerToken, """
-                {"name":"Fried rice","categoryId":%d,"active":true,"extraIds":[],
+                {"name":"Fried rice","categoryId":%d,"active":true,"fullPortion":true,"extraIds":[],
                 "variants":[{"name":"Veg","price":500,"active":true}]}""".formatted(category))
                 .andExpect(status().isUnprocessableContent());
     }
