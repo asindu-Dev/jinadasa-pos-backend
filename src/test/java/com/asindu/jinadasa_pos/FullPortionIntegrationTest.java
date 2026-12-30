@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FullPortionIntegrationTest extends MenuFixture {
     private String settings(String price, String percent) {
         return """
-                {"hotelName":"Jinadasa Hotel","address":"","phone":"","footerMessage":"","cashierDiscountLimit":10,
+                {"hotelName":"Jinadasa Hotel","address":"","phone":"","footerMessage":"","openingHours":"","cashierDiscountLimit":10,
                 "fullPortionPrice":%s,"fullPortionRecipePercent":%s}""".formatted(price, percent);
     }
 

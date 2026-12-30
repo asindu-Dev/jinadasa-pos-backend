@@ -21,6 +21,11 @@ public class Settings {
     private String address;
     private String phone;
     private String footerMessage;
+    private String openingHours;
+    /** The year the hotel started. Optional. */
+    private Integer foundedYear;
+    /** Changes with every new hotel photo. Empty when there is none. */
+    private String imageVersion;
     /** Largest cashier discount, as a percentage of the subtotal. */
     private BigDecimal cashierDiscountLimit;
     /** Added to the dish price for a full portion. */

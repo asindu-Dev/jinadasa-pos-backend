@@ -61,7 +61,8 @@ public abstract class IntegrationTest {
         });
         jdbc.update("update bill_counter set last_number = 0");
         jdbc.update("update settings set hotel_name = 'Jinadasa Hotel', cashier_discount_limit = 10,"
-                + " full_portion_price = 200, full_portion_recipe_percent = 150");
+                + " full_portion_price = 200, full_portion_recipe_percent = 150,"
+                + " opening_hours = '', founded_year = null, image_version = null");
         attempts.clear();
         owner = addUser("owner", Role.OWNER);
         cashier = addUser("cashier", Role.CASHIER);

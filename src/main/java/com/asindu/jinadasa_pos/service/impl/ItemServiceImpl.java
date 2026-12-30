@@ -33,8 +33,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ItemServiceImpl implements ItemService {
-    private static final int MAX_IMAGE_BYTES = 1024 * 1024;
-
     private final ItemRepository items;
     private final ItemImageRepository images;
     private final ItemVariantRepository variants;
@@ -82,7 +80,7 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public ItemResponse saveImage(Long id, byte[] data) {
         Item item = find(id);
-        images.save(new ItemImage(id, checkImage(data), data));
+        images.save(new ItemImage(id, ImageUtil.check(data), data));
         item.setImageVersion(UUID.randomUUID().toString());
         return respond(item);
     }
@@ -107,7 +105,7 @@ public class ItemServiceImpl implements ItemService {
     @Transactional
     public ItemResponse.Variant saveVariantImage(Long id, byte[] data) {
         ItemVariant variant = findVariant(id);
-        variantImages.save(new VariantImage(id, checkImage(data), data));
+        variantImages.save(new VariantImage(id, ImageUtil.check(data), data));
         variant.setImageVersion(UUID.randomUUID().toString());
         return mapper.toResponse(variant, recipes.findVariantIdsWithRecipe());
     }
@@ -119,15 +117,6 @@ public class ItemServiceImpl implements ItemService {
         variantImages.deleteById(id);
         variant.setImageVersion(null);
         return mapper.toResponse(variant, recipes.findVariantIdsWithRecipe());
-    }
-
-    /** Returns the content type of a photo that may be saved. */
-    private static String checkImage(byte[] data) {
-        if (data.length > MAX_IMAGE_BYTES) {
-            throw new BusinessRuleException("The photo must be smaller than 1 MB.");
-        }
-        return ImageUtil.contentType(data)
-                .orElseThrow(() -> new BusinessRuleException("Choose a JPEG, PNG or WebP photo."));
     }
 
     private ItemResponse save(Item item, ItemRequest request) {

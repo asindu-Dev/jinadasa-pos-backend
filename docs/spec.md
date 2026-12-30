@@ -145,6 +145,7 @@ The server must enforce these permissions. Hiding a button is not enough. Cost a
 - **BILL-4** Any bill can be reprinted. Reprints are marked "REPRINT", and bills for cancelled orders are marked "CANCELLED".
 - **BILL-5** A printer problem does not affect the saved order.
 - **BILL-6** Hotel name, address, phone and footer message are editable by the owner.
+- **HOTEL-1** The owner can also set the opening hours, the year the hotel started and a photo. They are optional and appear on the welcome page, not on the bill.
 - **BILL-7** Bills and screens are in English only.
 
 Example (prices are for illustration only):
@@ -243,7 +244,7 @@ Example: 2 chicken kottu at Rs. 900 with a 10% discount. Each uses 150 g chicken
 | Orders | All | Search, view, reprint; owner can cancel |
 | Customers | All | Manage customers and view history |
 | Home | Owner | Today's figures and low-stock count |
-| Welcome | All | Opens from the logo. Introduces the hotel with its name, address, phone, dishes and menu, from the settings and the menu |
+| Welcome | All | Opens from the logo. Introduces the hotel with its name, address, phone, opening hours, starting year, photo, dishes and menu, from the settings and the menu |
 | Items and recipes | Owner | Manage menu, extras, prices and recipes |
 | Ingredients | Owner | Stock levels, purchases, adjustments and movement history |
 | Reports | Owner | Low stock, revenue and by dish |
@@ -298,11 +299,12 @@ Still to be added: login security, input validation and database migrations in t
 | Table | Main fields |
 |---|---|
 | `users` | username, password hash, role, active |
-| `settings` | hotel name, address, phone, footer, cashier discount limit, full portion price, full portion recipe % |
+| `settings` | hotel name, address, phone, footer, opening hours, starting year, cashier discount limit, full portion price, full portion recipe % |
 | `categories` | name, active |
 | `items` | category, name, active, full portion allowed, variant chosen in the order |
 | `item_variants` | item, name, price, active |
 | `item_images` | item, photo type, photo. Optional, one for each item, at most 1 MB |
+| `hotel_images` | photo type, photo of the hotel. The same rules as `item_images` |
 | `variant_images` | variant, photo type, photo. The same rules as `item_images` |
 | `extras` | name, price, active |
 | `item_extras` | item, extra |
@@ -328,7 +330,7 @@ Still to be added: login security, input validation and database migrations in t
 |---|---|
 | Login | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 | Users | `GET, POST /api/users`, `PUT /api/users/{id}` |
-| Settings | `GET, PUT /api/settings` |
+| Settings | `GET, PUT /api/settings`, `GET, PUT, DELETE /api/settings/image` |
 | Categories | `GET, POST /api/categories`, `PUT /api/categories/{id}` |
 | Items | `GET, POST /api/items`, `GET, PUT /api/items/{id}`, `GET, PUT, DELETE /api/items/{id}/image`, `GET, PUT, DELETE /api/variants/{id}/image` |
 | Extras | `GET, POST /api/extras`, `PUT /api/extras/{id}` |
