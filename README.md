@@ -73,7 +73,7 @@ To install a new version, make a backup, stop the program in Task Manager (`java
 
 ## Installing on an AWS server
 
-`scripts/aws/setup.sh` installs the app on Ubuntu 24.04 with MySQL, nginx, HTTPS and a nightly backup. Build the `.war` file as above, upload it with `setup.sh` to one folder on the server, and run `sudo bash setup.sh`. A `menu.sql` file in the same folder is loaded if the system has no menu. Running the script again with a new `.war` file updates the app. Open only ports 22, 80 and 443.
+`scripts/aws/setup.sh` installs the app on Ubuntu 24.04 with MySQL, nginx, HTTPS and a nightly backup. Build the `.war` file as above, upload it with `setup.sh` to one folder on the server, and run `sudo bash setup.sh`. A `menu.sql` file in the same folder is loaded if the system has no menu. Running the script again with a new `.war` file updates the app. Other nginx websites on the server are left alone, and a conflict stops the script before it changes anything. Open only ports 22, 80 and 443.
 
 ## Backup and restore
 
