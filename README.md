@@ -71,6 +71,10 @@ This creates `target\jinadasa-pos.war`, which contains the frontend and backend.
 
 To install a new version, make a backup, stop the program in Task Manager (`javaw.exe`), replace the `.war` file and restart the computer. Database changes are applied automatically.
 
+## Installing on an AWS server
+
+`scripts/aws/setup.sh` installs the app on Ubuntu 24.04 with MySQL, nginx, HTTPS and a nightly backup. Build the `.war` file as above, upload it with `setup.sh` to one folder on the server, and run `sudo bash setup.sh`. A `menu.sql` file in the same folder is loaded if the system has no menu. Running the script again with a new `.war` file updates the app. Open only ports 22, 80 and 443.
+
 ## Backup and restore
 
 All the hotel's data is on one computer, so keep the backups on a USB drive or another computer. To make one at any time:
